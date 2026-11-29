@@ -116,6 +116,13 @@ namespace Scatterer
         [Persistent]
         public bool useTemporalAntiAliasing = true;
 
+        // Retooled has native TAA and having both enabled at the same time causes
+        // drift over time. 
+        public static bool TemporalAntiAliasingSupported =>
+            Versioning.version_major <= 1 && Versioning.version_minor < 13;
+
+        public bool TemporalAntiAliasingEnabled => useTemporalAntiAliasing && TemporalAntiAliasingSupported;
+
         [Persistent]
         public float taaStationaryBlending = 0.90f;
 
