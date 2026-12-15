@@ -200,6 +200,33 @@ namespace Scatterer
         [Persistent]
         public bool useLowResolutionAtmosphere = false;
 
+        // Retooled has native TAA and having both enabled at the same time causes
+        // drift over time. We only disable ours when the game's anti-aliasing setting has
+        // been changed from its default (Off).
+        public static bool TemporalAntiAliasingSupported
+        {
+            get
+            {
+                if (gameAntiAliasingModeField is null)
+                    return true;
+
+                return (int)gameAntiAliasingModeField.GetValue(null) == 0;
+            }
+        }
+
+        static readonly System.Reflection.FieldInfo gameAntiAliasingModeField = FindGameAntiAliasingModeField();
+
+        static System.Reflection.FieldInfo FindGameAntiAliasingModeField()
+        {
+            var field = typeof(GameSettings).GetField(
+                "ANTI_ALIASING_MODE",
+                System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
+
+            return field != null && field.FieldType == typeof(int) ? field : null;
+        }
+
+        public bool TemporalAntiAliasingEnabled => useTemporalAntiAliasing && TemporalAntiAliasingSupported;
+
         public void loadMainSettings ()
         {
             UrlDir.UrlConfig[] baseConfigs = GameDatabase.Instance.GetConfigs ("Scatterer_config");

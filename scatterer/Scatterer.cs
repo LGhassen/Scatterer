@@ -168,7 +168,7 @@ namespace Scatterer
                     GameEvents.OnCameraChange.Add(SMAAOnCameraChange);
                 }
 
-                if (mainSettings.useTemporalAntiAliasing)
+                if (mainSettings.TemporalAntiAliasingEnabled)
                 {
                     ShaderReplacer.Instance.LoadedShaders.TryGetValue("Scatterer/Internal-MotionVectors", out Shader customMotionVectorsShader);
 
