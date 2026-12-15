@@ -51,6 +51,8 @@ namespace Scatterer
 			reflectionProbeCamera.clearFlags = CameraClearFlags.Depth; // Clear only depth for this Camera, scaledCamera clears color+depth
 
 			scaledCamera.CopyFrom(reflectionProbeCamera);
+			if (ScaledCamera.Instance.cam && ScaledCamera.Instance.cam.farClipPlane > scaledCamera.farClipPlane)
+				scaledCamera.farClipPlane = ScaledCamera.Instance.cam.farClipPlane;
 			scaledCamera.enabled = false;
 			scaledCamera.clearFlags = CameraClearFlags.Color;
 			scaledCamera.backgroundColor = Color.black;
