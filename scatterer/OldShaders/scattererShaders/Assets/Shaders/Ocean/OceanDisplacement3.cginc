@@ -64,13 +64,21 @@ float2 OceanPos(float4 vert, float4x4 stoc, out float t, out float3 cameraDir, o
 	float b = dz * (cz + radius);
 	float c = cz * (cz + 2.0 * radius);
 
+	float s = sqrt(max(b * b - c, 0.02));
+
 #if !defined (UNDERWATER_ON)
-	float tSphere = - b - sqrt(max(b * b - c, 0.02));
+	// Same root as -b - s, but without subtracting two large, nearly equal numbers, so it stays precise close to the camera
+	float tSphere = c / (s - b);
 #else
-	float tSphere = - b + sqrt(max(b * b - c, 0.02));
+	float tSphere = - b + s;
 #endif
 	float tApprox = - cz / dz * (1.0 + cz / (2.0 * radius) * (1.0 - dz * dz));
 	t = abs((tApprox - tSphere) * dz) < 1.0 ? tApprox : tSphere;
+
+#if !defined (UNDERWATER_ON)
+	// tApprox can place the surface up to 1 m too high before the test above rejects it, enough to flood low coasts
+	t = cz > 0.0 ? tSphere : t;
+#endif
 
 
 	return _Ocean_CameraPos.xy + t * oceanDir.xy;
